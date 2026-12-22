@@ -21,7 +21,7 @@ export function TunerMeter({
   return (
     <Box sx={{ textAlign: 'center', py: 1 }}>
       <svg
-        viewBox="0 0 320 135"
+        viewBox="0 -18 320 153"
         role="img"
         aria-label="音程メーター"
         style={{ width: '100%', maxHeight: 140 }}
@@ -47,7 +47,7 @@ export function TunerMeter({
               />
               <text
                 x={160 + 137 * Math.sin(radians)}
-                y={Math.max(12, 130 - 132 * Math.cos(radians))}
+                y={130 - 132 * Math.cos(radians)}
                 fill="currentColor"
                 textAnchor="middle"
                 fontSize="11"

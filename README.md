@@ -76,7 +76,7 @@ RMS 0.003未満、信頼度0.88未満、楽器・プリセットの範囲外の�
 
 ## PWAと公開
 
-公開先: https://hisakeyt.github.io/string-tuner/ （Pagesの有効化・デプロイ後に利用可能）。
+公開先: https://hisakeyt.github.io/string-tuner/
 GitHubのSettings → Pages → Build and deploymentでSourceをGitHub Actionsに設定し、`main`へpushする。
 `.github/workflows/pages.yaml` が型チェック・Lint・テスト・ビルド後にデプロイする。
 ブランチの実装を反映する場合も、PRのマージは明示的な指示がある場合に行う。
