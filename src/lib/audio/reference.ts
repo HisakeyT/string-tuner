@@ -1,4 +1,4 @@
-/** Quiet sine tone with a short envelope to avoid clicks. */
+/** Audible harmonic-rich tone with a short envelope to avoid clicks. */
 export class ReferenceTone {
   private context?: AudioContext
   private oscillator?: OscillatorNode
@@ -16,11 +16,12 @@ export class ReferenceTone {
       if (generation !== this.generation) return false
       const oscillator = context.createOscillator()
       const gain = context.createGain()
-      oscillator.type = 'sine'
+      // Sawtooth harmonics make low notes audible on small speakers.
+      oscillator.type = 'sawtooth'
       oscillator.frequency.value = frequency
       gain.gain.setValueAtTime(0, context.currentTime)
-      gain.gain.linearRampToValueAtTime(0.06, context.currentTime + 0.04)
-      gain.gain.setValueAtTime(0.06, context.currentTime + 2.9)
+      gain.gain.linearRampToValueAtTime(0.35, context.currentTime + 0.04)
+      gain.gain.setValueAtTime(0.35, context.currentTime + 2.9)
       gain.gain.linearRampToValueAtTime(0, context.currentTime + 3)
       oscillator.connect(gain)
       gain.connect(context.destination)
