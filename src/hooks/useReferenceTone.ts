@@ -3,19 +3,16 @@ import { ReferenceTone } from '../lib/audio/reference'
 
 export function useReferenceTone() {
   const tone = useRef<ReferenceTone | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     tone.current = new ReferenceTone()
     return () => {
-      clearTimeout(timer.current)
       tone.current?.stop()
       tone.current = null
     }
   }, [])
   function stop() {
-    clearTimeout(timer.current)
     tone.current?.stop()
     setPlaying(false)
   }
@@ -24,8 +21,7 @@ export function useReferenceTone() {
     setError('')
     setPlaying(true)
     try {
-      if (await tone.current?.play(frequency))
-        timer.current = setTimeout(stop, 3100)
+      await tone.current?.play(frequency)
     } catch {
       setPlaying(false)
       setError(
