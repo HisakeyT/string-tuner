@@ -273,7 +273,7 @@ export default function App() {
           color="text.secondary"
           sx={{ display: 'block', textAlign: 'center', my: 1 }}
         >
-          基準音は3秒間再生します。再生中はマイクを停止します。
+          基準音は停止ボタンを押すまで再生します。再生中はマイクを停止します。
         </Typography>
         {tone.error && <Alert severity="warning">{tone.error}</Alert>}
         <Stack direction="row" spacing={1} sx={{ mt: 1 }}>

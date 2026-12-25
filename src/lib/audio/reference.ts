@@ -1,7 +1,8 @@
-/** Quiet sine tone with a short envelope to avoid clicks. */
+/** Audible harmonic-rich tone with a short envelope to avoid clicks. */
 export class ReferenceTone {
   private context?: AudioContext
   private oscillator?: OscillatorNode
+  private gain?: GainNode
   private generation = 0
 
   async play(frequency: number) {
@@ -16,16 +17,15 @@ export class ReferenceTone {
       if (generation !== this.generation) return false
       const oscillator = context.createOscillator()
       const gain = context.createGain()
-      oscillator.type = 'sine'
+      // Sawtooth harmonics make low notes audible on small speakers.
+      oscillator.type = 'sawtooth'
       oscillator.frequency.value = frequency
       gain.gain.setValueAtTime(0, context.currentTime)
-      gain.gain.linearRampToValueAtTime(0.06, context.currentTime + 0.04)
-      gain.gain.setValueAtTime(0.06, context.currentTime + 2.9)
-      gain.gain.linearRampToValueAtTime(0, context.currentTime + 3)
+      gain.gain.linearRampToValueAtTime(0.35, context.currentTime + 0.04)
       oscillator.connect(gain)
       gain.connect(context.destination)
       oscillator.start()
-      oscillator.stop(context.currentTime + 3.02)
+      this.gain = gain
       this.oscillator = oscillator
       return true
     } catch (error) {
@@ -37,17 +37,24 @@ export class ReferenceTone {
 
   stop() {
     this.generation++
-    if (this.oscillator) {
-      this.oscillator.disconnect()
-      try {
-        this.oscillator.stop()
-      } catch {
-        /* Already ended. */
-      }
-    }
-    if (this.context && this.context.state !== 'closed')
-      void this.context.close().catch(() => {})
+    const { context, oscillator, gain } = this
     this.oscillator = undefined
     this.context = undefined
+    this.gain = undefined
+    const close = () => {
+      oscillator?.disconnect()
+      if (context && context.state !== 'closed')
+        void context.close().catch(() => {})
+    }
+    if (context && oscillator && gain && context.state === 'running') {
+      const now = context.currentTime
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(gain.gain.value, now)
+      gain.gain.linearRampToValueAtTime(0, now + 0.03)
+      oscillator.onended = close
+      oscillator.stop(now + 0.04)
+    } else {
+      close()
+    }
   }
 }

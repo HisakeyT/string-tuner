@@ -3,11 +3,20 @@ import { ReferenceTone } from './reference'
 
 afterEach(() => vi.unstubAllGlobals())
 
-test('基準音の音量・3秒の停止予約・明示停止時の解放', async () => {
+test('基準音の音量・連続再生・明示停止時の解放', async () => {
   const close = vi.fn().mockResolvedValue(undefined)
   const stop = vi.fn()
   const ramp = vi.fn()
   const frequency = { value: 0 }
+  const oscillator = {
+    type: 'sine',
+    onended: () => {},
+    frequency,
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+    start: vi.fn(),
+    stop,
+  }
   vi.stubGlobal(
     'AudioContext',
     class {
@@ -16,15 +25,14 @@ test('基準音の音量・3秒の停止予約・明示停止時の解放', asyn
       destination = {}
       resume = async () => {}
       close = close
-      createOscillator = () => ({
-        frequency,
-        connect: vi.fn(),
-        disconnect: vi.fn(),
-        start: vi.fn(),
-        stop,
-      })
+      createOscillator = () => oscillator
       createGain = () => ({
-        gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: ramp },
+        gain: {
+          value: 0.35,
+          cancelScheduledValues: vi.fn(),
+          setValueAtTime: vi.fn(),
+          linearRampToValueAtTime: ramp,
+        },
         connect: vi.fn(),
       })
     },
@@ -32,10 +40,13 @@ test('基準音の音量・3秒の停止予約・明示停止時の解放', asyn
   const tone = new ReferenceTone()
   await tone.play(440)
   expect(frequency.value).toBe(440)
-  expect(ramp).toHaveBeenCalledWith(0.06, 10.04)
-  expect(ramp).toHaveBeenCalledWith(0, 13)
-  expect(stop).toHaveBeenCalledWith(13.02)
+  expect(oscillator.type).toBe('sawtooth')
+  expect(ramp).toHaveBeenCalledWith(0.35, 10.04)
+  expect(stop).not.toHaveBeenCalled()
   tone.stop()
+  expect(ramp).toHaveBeenCalledWith(0, 10.03)
+  expect(stop).toHaveBeenCalledWith(10.04)
+  oscillator.onended()
   expect(close).toHaveBeenCalledOnce()
 })
 
