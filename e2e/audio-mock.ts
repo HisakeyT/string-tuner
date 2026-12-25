@@ -37,6 +37,7 @@ export async function mockAudio(page: Page, denied = false) {
       })
       const parameter = () => ({
         value: 0,
+        cancelScheduledValues: () => {},
         setValueAtTime: () => {},
         linearRampToValueAtTime: () => {},
       })
@@ -68,14 +69,20 @@ export async function mockAudio(page: Page, denied = false) {
                 : 0
           },
         })
-        createOscillator = () => ({
-          type: 'sine',
-          frequency: parameter(),
-          connect: () => {},
-          disconnect: () => {},
-          start: () => {},
-          stop: () => {},
-        })
+        createOscillator = () => {
+          const oscillator = {
+            type: 'sine',
+            frequency: parameter(),
+            onended: null as (() => void) | null,
+            connect: () => {},
+            disconnect: () => {},
+            start: () => {},
+            stop: () => {
+              setTimeout(() => oscillator.onended?.(), 40)
+            },
+          }
+          return oscillator
+        }
         createGain = () => ({ gain: parameter(), connect: () => {} })
       }
       Object.defineProperty(window, 'AudioContext', {
